@@ -15,6 +15,7 @@ and code are all welcome.
 | `docs/copie_scr.sh.dec` | Decoded content of `copie_scr.sh`, for review |
 | `tests/run_test.sh` | Runs `run.sh` on a simulated MMI (fake databases, stubbed tools) |
 | `tests/payload_test.sh` | Checks the SD card files and the pinned SHA-256 |
+| `tests/package_test.sh` | Checks that no leftover file reaches the release ZIP |
 | `scripts/package.sh` | Builds the release ZIP |
 
 ## Branches
@@ -39,6 +40,7 @@ and code are all welcome.
    shellcheck -s ksh sdcard/run.sh
    shellcheck tests/*.sh scripts/*.sh
    tests/run_test.sh
+   tests/package_test.sh
    tests/payload_test.sh
    ```
 4. Open a pull request **against `develop`** and fill in the template.

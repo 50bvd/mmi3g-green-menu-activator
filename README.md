@@ -180,6 +180,7 @@ cd mmi3g-green-menu-activator
 shellcheck -s ksh sdcard/run.sh
 tests/run_test.sh        # runs run.sh on a simulated MMI
 tests/payload_test.sh    # checks the SD card files
+tests/package_test.sh    # checks the release ZIP
 scripts/package.sh       # builds dist/mmi3g-green-menu-activator-<version>.zip
 ```
 
