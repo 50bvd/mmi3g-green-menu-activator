@@ -5,6 +5,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-31
+
+Thanks to [wwycct499p-netizen](https://github.com/wwycct499p-netizen) for the report, the diagnosis and the proposed fix.
+
+### Fixed
+- **Backup failed on a China-region MMI 3G High** (`HNav_CN_K0377`), so the script stopped without changing anything ([#7](https://github.com/50bvd/mmi3g-green-menu-activator/issues/7), [#8](https://github.com/50bvd/mmi3g-green-menu-activator/issues/8)). The backup directories are now created one level at a time instead of with `mkdir -p`, and the SD card is explicitly remounted read/write before the backup.
+- The log no longer says where the backups are when none could be written.
+
+### Changed
+- When a backup fails, the log names the step (directory, database, journal, `.orig`) and includes the system error message.
+
 ## [1.2.0] - 2026-09-30
 
 Aligned on DrGER2's reference script ([MMI3G-GEM-Enable](https://github.com/DrGER2/MMI3G-GEM-Enable)), the most recent published method for MMI 3G Basic, High and Plus.
