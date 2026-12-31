@@ -59,7 +59,8 @@ Aligned on DrGER2's reference script ([MMI3G-GEM-Enable](https://github.com/DrGE
 ### Added
 - First release: SD card script that sets `pst_key=4100` to `1` in namespace `4` of the three `DataPST.db` locations, with a log file on the SD card.
 
-[Unreleased]: https://github.com/50bvd/mmi3g-green-menu-activator/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/50bvd/mmi3g-green-menu-activator/compare/v1.2.1...HEAD
+[1.2.1]: https://github.com/50bvd/mmi3g-green-menu-activator/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/50bvd/mmi3g-green-menu-activator/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/50bvd/mmi3g-green-menu-activator/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/50bvd/mmi3g-green-menu-activator/releases/tag/v1.0.0
