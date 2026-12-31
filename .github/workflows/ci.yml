@@ -50,6 +50,9 @@ jobs:
       - name: Payload checks
         run: tests/payload_test.sh
 
+      - name: Release ZIP checks
+        run: tests/package_test.sh
+
       - name: Build the release ZIP
         run: scripts/package.sh dist
 

@@ -5,7 +5,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Fixed
+- A ZIP built from a clone no longer includes a `DRYRUN` (or `DRYRUN.txt`) file left in `sdcard/`: the script would have run in test mode. Git ignores these files too.
+- A beta published with **Run workflow** from `develop` is now marked as a pre-release: this is decided from the tag, not from the branch.
+
 ### Changed
+- `tests/payload_test.sh` pins the SHA-256 of all six QNX tools in `utils/` instead of two, and fails if a tool is not pinned.
+- New `tests/package_test.sh`: checks that files left by a run or a test never reach the release ZIP.
 - README: added the China-region firmware `HNav_CN_K0377` to the compatibility table, with what was and was not confirmed on a car ([#7](https://github.com/50bvd/mmi3g-green-menu-activator/issues/7), [#8](https://github.com/50bvd/mmi3g-green-menu-activator/issues/8)), and the test mode screen (`scriptDryRun.png`) to the project structure.
 
 ## [1.2.1] - 2026-12-31
