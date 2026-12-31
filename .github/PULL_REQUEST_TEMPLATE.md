@@ -21,4 +21,5 @@
 - [ ] New behaviour of `run.sh` has a test case
 - [ ] `run.sh` only uses POSIX sh features and tools available on the MMI
 - [ ] `copie_scr.sh` and `utils/` are unchanged, or their new SHA-256 is explained
+- [ ] No secrets, tokens or personal data added
 - [ ] `CHANGELOG.md` is updated (section "Unreleased")
