@@ -30,13 +30,13 @@ The ZIP is built by GitHub Actions from this repository and comes with a signed 
 
 ```bash
 # Proves the file was built by this repository's release workflow
-gh attestation verify mmi3g-green-menu-activator-1.2.0.zip --repo 50bvd/mmi3g-green-menu-activator
+gh attestation verify mmi3g-green-menu-activator-1.2.1.zip --repo 50bvd/mmi3g-green-menu-activator
 
 # Checks the file was not corrupted or modified
 sha256sum -c SHA256SUMS.txt --ignore-missing
 ```
 
-On Windows (PowerShell): `Get-FileHash .\mmi3g-green-menu-activator-1.2.0.zip` and compare with `SHA256SUMS.txt`.
+On Windows (PowerShell): `Get-FileHash .\mmi3g-green-menu-activator-1.2.1.zip` and compare with `SHA256SUMS.txt`.
 
 ## 🚗 Compatibility
 
@@ -114,7 +114,7 @@ The script appends to `green_menu_activator.log` at the root of the card:
 
 ```
 ======================================
- MMI 3G Green Menu Activator 1.2.0
+ MMI 3G Green Menu Activator 1.2.1
  https://github.com/50bvd/mmi3g-green-menu-activator
 ======================================
 Date    : Tue Sep 29 18:12:03 2026
@@ -150,6 +150,7 @@ Each database that is changed is copied to `backup/<name>/` on the card:
 | Error screen | Open `green_menu_activator.log` and look at the lines with `ERROR`. Databases in error were **left as they were**. |
 | `no DataPST.db found` | This is not an MMI 3G (see [Compatibility](#-compatibility)). |
 | `no Green Menu record` | The database does not have the usual record: nothing was changed. Use VCDS/ODIS (5F, developer mode) instead, and please [open an issue](https://github.com/50bvd/mmi3g-green-menu-activator/issues/new?template=bug_report.yml) with the log. |
+| `backup failed` | Nothing was changed. The line above it names the step that failed. Check that the card is not write-protected (lock switch) or full, then try another card. |
 | `attempt 3 failed` | The MMI was writing to its database. Wait a minute and run the script again. |
 | `RESULT: OK` but no menu | Make sure you restarted the MMI, then try the other key combinations. |
 
@@ -229,6 +230,10 @@ The author is not responsible for any damage, loss of function or warranty claim
 - **Vlasoff** — original SD card script method (2016)
 - **Keldo** — original database patching method (2016)
 - **DrGER2** — `copie_scr.sh` research ([audizine.com](https://www.audizine.com/))
+
+### Contributors
+
+- **[wwycct499p-netizen](https://github.com/wwycct499p-netizen)** — report, diagnosis and fix of the backup failure on China-region MMI 3G High ([#8](https://github.com/50bvd/mmi3g-green-menu-activator/issues/8))
 
 ---
 

@@ -30,7 +30,7 @@
 # Runs under the QNX 6 Korn shell (pdksh): keep to POSIX sh features.
 # =============================================================================
 
-VERSION=1.2.0
+VERSION=1.2.1
 
 PST_NAMESPACE=4
 PST_KEY=4100
@@ -121,16 +121,31 @@ wrong() {
     sql "$1" "SELECT count(*) FROM tb_intvalues WHERE pst_namespace=$PST_NAMESPACE AND pst_key=$PST_KEY AND pst_value<>$PST_VALUE;"
 }
 
+# make_dir <directory>: one level at a time, "mkdir -p" failed on some MMIs
+make_dir() {
+    [ -d "$1" ] && return 0
+    mkdir "$1" 2>> "$LOG" && return 0
+    log "   cannot create $1"
+    return 1
+}
+
 # backup <name> <database>: copy to the SD card and check the copy
 backup() {
     typeset dir copy
     dir=$BACKUP/$1
     copy=$dir/DataPST.db.$STAMP
-    mkdir -p "$dir" || return 1
-    cp "$2" "$copy" || return 1
+    make_dir "$BACKUP" || return 1
+    make_dir "$dir" || return 1
+    if ! cp "$2" "$copy" 2>> "$LOG"; then
+        log "   cannot copy the database to $copy"
+        return 1
+    fi
     # a hot journal belongs to the database: keep it next to the copy
     if [ -f "$2-journal" ]; then
-        cp "$2-journal" "$copy-journal" || return 1
+        if ! cp "$2-journal" "$copy-journal" 2>> "$LOG"; then
+            log "   cannot copy the journal to $copy-journal"
+            return 1
+        fi
     fi
     if [ "$(sql "$copy" "PRAGMA integrity_check;")" != "ok" ]; then
         log "   backup $copy failed the integrity check"
@@ -138,7 +153,10 @@ backup() {
     fi
     # the very first backup is the factory state: never overwrite it
     if [ ! -f "$dir/DataPST.db.orig" ]; then
-        cp "$copy" "$dir/DataPST.db.orig" || return 1
+        if ! cp "$copy" "$dir/DataPST.db.orig" 2>> "$LOG"; then
+            log "   cannot write $dir/DataPST.db.orig"
+            return 1
+        fi
     fi
     log "   backup  : $copy"
     return 0
@@ -238,6 +256,10 @@ fi
 # Asks the user to press a key: nothing has been changed before this point
 show scriptStart.png
 
+# The launcher remounts the card without asking for write access. Not fatal:
+# if the card really is read-only, the backup fails and nothing is changed.
+mount -uw "$SDPath" 2>> "$LOG" || log "Warning : could not remount the SD card read/write"
+
 # /mnt/efs-persist may be mounted read-only while the MMI runs
 [ "$DRYRUN" = "1" ] || mount -uw "$SYSROOT/mnt/efs-persist" 2>> "$LOG"
 
@@ -263,7 +285,7 @@ if [ $found -eq 0 ]; then
 fi
 if [ $failed -ne 0 ]; then
     log "$failed of $found database(s) could not be changed, see above."
-    log "Backups are in $BACKUP on the SD card."
+    [ -d "$BACKUP" ] && log "Backups are in $BACKUP on the SD card."
     finish FAILED
 fi
 

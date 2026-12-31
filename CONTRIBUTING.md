@@ -51,7 +51,8 @@ The script runs on a car. A mistake can leave an MMI misconfigured, so:
 - **Keep to POSIX sh features.** The MMI runs the QNX 6 Korn shell (pdksh): no arrays, no `[[ ]]`,
   no `local` (use `typeset`), no GNU options. The tests run it under `mksh`, the closest shell.
 - **Only use tools that exist on the MMI** or that ship in `sdcard/utils/`. `sqlite3` is version 3.6.20:
-  no `PRAGMA busy_timeout`, no `-cmd`, no `UPSERT`.
+  no `PRAGMA busy_timeout`, no `-cmd`, no `UPSERT`. Create directories one level at a time, not with
+  `mkdir -p` (issue #8).
 - **Never change anything before the start screen**, and never change a database without a
   checked backup.
 - **Never create a file on the MMI.** A missing database is skipped.

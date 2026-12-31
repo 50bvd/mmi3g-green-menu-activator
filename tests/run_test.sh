@@ -157,7 +157,7 @@ sums=$(cat "$SYS/mnt/efs-persist/DataPST.db" "$SYS/mnt/hmisql/DataPST.db" | cksu
 run
 check "exit code 0" '[ "$STATUS" -eq 0 ]'
 check "databases unchanged" '[ "$(cat "$SYS/mnt/efs-persist/DataPST.db" "$SYS/mnt/hmisql/DataPST.db" | cksum)" = "$sums" ]'
-check "no remount" '[ ! -f "$SYS/mount.txt" ]'
+check "MMI not remounted" '! grep -q "efs-persist" "$SYS/mount.txt" 2>/dev/null'
 check "backups still written and checked" '[ "$(gem "$CARD/backup/efs-persist/DataPST.db.orig")" = "0" ] && [ -f "$CARD/backup/hmisql/DataPST.db.orig" ]'
 check "log says what would change" '[ "$(logfile | grep -c "would set value=1")" = "2" ]'
 check "log says DRYRUN" 'logfile | grep -q "^RESULT: DRYRUN"'
@@ -234,6 +234,51 @@ STATUS=$?
 check "exit code 1" '[ "$STATUS" -eq 1 ]'
 check "start screen never shown" '! grep -q scriptStart "$SYS/screens.txt"'
 check "database unchanged" '[ "$(gem "$SYS/mnt/efs-persist/DataPST.db")" = "0" ]'
+
+echo "12. mkdir without -p (issue #8, HNav_CN_K0377)"
+# stub <tool> <commands>: replaces a tool of the simulated MMI
+stub() { printf '#!/bin/sh\n%s\n' "$2" > "$SYS/bin/$1"; chmod +x "$SYS/bin/$1"; }
+new_case mkdirp
+for d in $DBS; do make_db "$SYS/$d/DataPST.db"; done
+stub mkdir "[ \"\$1\" != -p ] || exit 1; exec $(command -v mkdir) \"\$@\""
+run
+check "exit code 0" '[ "$STATUS" -eq 0 ]'
+check "SD card remounted read/write" 'grep -q -- "-uw $CARD\$" "$SYS/mount.txt"'
+for n in efs-persist hmisql; do
+    check "$n: flag = 1" '[ "$(gem "$SYS/mnt/$n/DataPST.db")" = "1" ]'
+    check "$n: original backup" '[ "$(gem "$CARD/backup/$n/DataPST.db.orig")" = "0" ]'
+done
+
+echo "13. backup directory cannot be created"
+new_case nomkdir
+make_db "$SYS/mnt/efs-persist/DataPST.db"
+stub mkdir 'echo "mkdir: simulated error" >&2; exit 1'
+run
+check "exit code 1" '[ "$STATUS" -eq 1 ]'
+check "error screen" '[ "$(last_screen)" = "scriptError.png" ]'
+check "database unchanged" '[ "$(gem "$SYS/mnt/efs-persist/DataPST.db")" = "0" ]'
+check "log names the step" 'logfile | grep -q "cannot create $CARD/backup"'
+check "log has the system error" 'logfile | grep -q "mkdir: simulated error"'
+check "log does not promise backups" '! logfile | grep -q "Backups are in"'
+
+echo "14. database cannot be copied"
+new_case nocp
+make_db "$SYS/mnt/efs-persist/DataPST.db"
+stub cp 'echo "cp: simulated error" >&2; exit 1'
+run
+check "exit code 1" '[ "$STATUS" -eq 1 ]'
+check "database unchanged" '[ "$(gem "$SYS/mnt/efs-persist/DataPST.db")" = "0" ]'
+check "log names the step" 'logfile | grep -q "cannot copy the database"'
+check "log has the system error" 'logfile | grep -q "cp: simulated error"'
+
+echo "15. remounting the SD card fails: not fatal if it is writable"
+new_case nomount
+make_db "$SYS/mnt/efs-persist/DataPST.db"
+stub mount 'exit 1'
+run
+check "exit code 0" '[ "$STATUS" -eq 0 ]'
+check "flag = 1" '[ "$(gem "$SYS/mnt/efs-persist/DataPST.db")" = "1" ]'
+check "log mentions it" 'logfile | grep -q "could not remount the SD card"'
 
 echo
 echo "$PASS passed, $FAIL failed"
