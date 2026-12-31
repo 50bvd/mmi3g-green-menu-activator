@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Changed
+- README: added the China-region firmware `HNav_CN_K0377` to the compatibility table, with what was and was not confirmed on a car ([#7](https://github.com/50bvd/mmi3g-green-menu-activator/issues/7), [#8](https://github.com/50bvd/mmi3g-green-menu-activator/issues/8)), and the test mode screen (`scriptDryRun.png`) to the project structure.
+
 ## [1.2.1] - 2026-12-31
 
 Thanks to [wwycct499p-netizen](https://github.com/wwycct499p-netizen) for the report, the diagnosis and the proposed fix.
