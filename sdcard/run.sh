@@ -31,7 +31,7 @@
 # Runs under the QNX 6 Korn shell (pdksh): keep to POSIX sh features.
 # =============================================================================
 
-VERSION=1.2.2
+VERSION=1.2.3
 
 PST_NAMESPACE=4
 PST_KEY=4100

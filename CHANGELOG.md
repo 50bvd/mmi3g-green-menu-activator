@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.2.3] - 2027-01-01
+
 ### Fixed
 - **Test mode is no longer skipped because of the file name**: `dryrun`, `Dryrun.txt` or `DRYRUN.txt.txt` were ignored, so the change was made for real. Any case and extension now works, for `DISABLE` too.
 - **No change without the start screen**: if `showScreen` or `scriptStart.png` was missing from the card (incomplete copy), the script went on without asking. It now stops.
@@ -82,7 +84,8 @@ Aligned on DrGER2's reference script ([MMI3G-GEM-Enable](https://github.com/DrGE
 ### Added
 - First release: SD card script that sets `pst_key=4100` to `1` in namespace `4` of the three `DataPST.db` locations, with a log file on the SD card.
 
-[Unreleased]: https://github.com/50bvd/mmi3g-green-menu-activator/compare/v1.2.2...HEAD
+[Unreleased]: https://github.com/50bvd/mmi3g-green-menu-activator/compare/v1.2.3...HEAD
+[1.2.3]: https://github.com/50bvd/mmi3g-green-menu-activator/compare/v1.2.2...v1.2.3
 [1.2.2]: https://github.com/50bvd/mmi3g-green-menu-activator/compare/v1.2.1...v1.2.2
 [1.2.1]: https://github.com/50bvd/mmi3g-green-menu-activator/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/50bvd/mmi3g-green-menu-activator/compare/v1.1.0...v1.2.0

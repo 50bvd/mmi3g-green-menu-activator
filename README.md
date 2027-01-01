@@ -30,13 +30,13 @@ The ZIP is built by GitHub Actions from this repository and comes with a signed 
 
 ```bash
 # Proves the file was built by this repository's release workflow
-gh attestation verify mmi3g-green-menu-activator-1.2.2.zip --repo 50bvd/mmi3g-green-menu-activator
+gh attestation verify mmi3g-green-menu-activator-1.2.3.zip --repo 50bvd/mmi3g-green-menu-activator
 
 # Checks the file was not corrupted or modified
 sha256sum -c SHA256SUMS.txt --ignore-missing
 ```
 
-On Windows (PowerShell): `Get-FileHash .\mmi3g-green-menu-activator-1.2.2.zip` and compare with `SHA256SUMS.txt`.
+On Windows (PowerShell): `Get-FileHash .\mmi3g-green-menu-activator-1.2.3.zip` and compare with `SHA256SUMS.txt`.
 
 ## 🚗 Compatibility
 
@@ -117,7 +117,7 @@ The script appends to `green_menu_activator.log` at the root of the card:
 
 ```
 ======================================
- MMI 3G Green Menu Activator 1.2.2
+ MMI 3G Green Menu Activator 1.2.3
  https://github.com/50bvd/mmi3g-green-menu-activator
 ======================================
 Date    : Tue Sep 29 18:12:03 2026
