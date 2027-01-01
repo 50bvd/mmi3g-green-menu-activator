@@ -14,13 +14,27 @@ fail() { FAIL=$((FAIL + 1)); echo "  FAIL $1"; }
 
 sha() { sha256sum "$1" | cut -d' ' -f1; }
 
+PINNED=" "
 pinned() {
+    PINNED="$PINNED$1 "
     if [ "$(sha "$1")" = "$2" ]; then ok "$1 is the reviewed file"; else fail "$1 changed (sha256 $(sha "$1"))"; fi
 }
 
 pinned copie_scr.sh     3294b666e7bca567bf86275e64f1a9cc3a3727afb812c932f59323502f7ceb2c
+pinned utils/DecodeScript fab8ff9e25f10aa6a9d311f4d7416e3a688beb61f0b703000594dcc32306590c
+pinned utils/hd         770e6357e6438798fe83d0a46869d1297a565135b25830dca5020b6a63860182
+pinned utils/pax        b4d7a9746bfe8700274c177fa404339eca61b83c1ab09fd5883d46d36d21649e
 pinned utils/sqlite3    3f920417793f8c50f83d35beb094163aa072f05d2bfff9d887f2eed463c8a804
 pinned utils/showScreen 033174eb41f30a6197aac7fafcfbe22adcdeb0c637e9a43937ee90d20fd9bdd5
+pinned utils/sysctl     f0e38ac99f0a08f5dbd5f5927be10fe581146ee4642086812f9cc4425ea56c50
+
+# a new file in utils/ must be pinned too
+for tool in utils/*; do
+    case "$PINNED" in
+        *" $tool "*) ;;
+        *) fail "$tool has no pinned SHA-256" ;;
+    esac
+done
 
 # the launcher is the documented one: same length as its decoded copy
 if [ "$(wc -c < copie_scr.sh)" -eq "$(wc -c < ../docs/copie_scr.sh.dec)" ]; then
@@ -31,7 +45,7 @@ fi
 
 if [ -f upd ] && [ ! -s upd ]; then ok "upd is present and empty"; else fail "upd must be an empty file"; fi
 
-for tool in utils/sqlite3 utils/showScreen; do
+for tool in utils/*; do
     if file "$tool" | grep -q 'ELF 32-bit LSB executable, Renesas SH.*ldqnx'; then
         ok "$tool is a QNX SH4 executable"
     else

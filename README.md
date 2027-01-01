@@ -30,13 +30,13 @@ The ZIP is built by GitHub Actions from this repository and comes with a signed 
 
 ```bash
 # Proves the file was built by this repository's release workflow
-gh attestation verify mmi3g-green-menu-activator-1.2.1.zip --repo 50bvd/mmi3g-green-menu-activator
+gh attestation verify mmi3g-green-menu-activator-1.2.2.zip --repo 50bvd/mmi3g-green-menu-activator
 
 # Checks the file was not corrupted or modified
 sha256sum -c SHA256SUMS.txt --ignore-missing
 ```
 
-On Windows (PowerShell): `Get-FileHash .\mmi3g-green-menu-activator-1.2.1.zip` and compare with `SHA256SUMS.txt`.
+On Windows (PowerShell): `Get-FileHash .\mmi3g-green-menu-activator-1.2.2.zip` and compare with `SHA256SUMS.txt`.
 
 ## 🚗 Compatibility
 
@@ -44,11 +44,14 @@ On Windows (PowerShell): `Get-FileHash .\mmi3g-green-menu-activator-1.2.1.zip` a
 |--------|---------------------------|--------|
 | MMI 3G Basic | `BNav_` | A4 B8, A5 8T, Q5 8R, A6 C6, Q7 4L |
 | MMI 3G High | `HNav_` | A4 B8, A5 8T, Q5 8R, A6 C6, A8 D3, Q7 4L |
+| MMI 3G High, China region | `HNav_CN_` (`HNav_CN_K0377`) ¹ | A6L C6 (4F) |
 | MMI 3G Plus | `HN+_` | A4 B8.5, A5 8T FL, Q5 8R FL, A6 C7, A7 4G, A8 D4 |
+
+¹ Version 1.2.0 failed at the backup step on this firmware and changed nothing ([#7](https://github.com/50bvd/mmi3g-green-menu-activator/issues/7), [#8](https://github.com/50bvd/mmi3g-green-menu-activator/issues/8)). The author of #8 then succeeded on their 2010 A6L with their own fix. Versions 1.2.1 and later include a similar fix, slightly adapted: **they have not been confirmed on this firmware yet**.
 
 **Not compatible:** MMI 2G, MMI RMC, MIB / MIB2 (MMI Navigation plus, MMI Radio, Virtual Cockpit…).
 
-Your firmware is shown in **SETUP › Version information**, and in the log after the first run.
+Your firmware is shown in **SETUP › Version information**, and in the log after the first run (the `Firmware:` line can stay empty, as on `HNav_CN_K0377`).
 Worked on your car? Please [send a compatibility report](https://github.com/50bvd/mmi3g-green-menu-activator/issues/new?template=compatibility.yml).
 
 ## 🧰 Before you start: Audi workshop guidelines
@@ -114,7 +117,7 @@ The script appends to `green_menu_activator.log` at the root of the card:
 
 ```
 ======================================
- MMI 3G Green Menu Activator 1.2.1
+ MMI 3G Green Menu Activator 1.2.2
  https://github.com/50bvd/mmi3g-green-menu-activator
 ======================================
 Date    : Tue Sep 29 18:12:03 2026
@@ -180,6 +183,7 @@ cd mmi3g-green-menu-activator
 shellcheck -s ksh sdcard/run.sh
 tests/run_test.sh        # runs run.sh on a simulated MMI
 tests/payload_test.sh    # checks the SD card files
+tests/package_test.sh    # checks the release ZIP
 scripts/package.sh       # builds dist/mmi3g-green-menu-activator-<version>.zip
 ```
 
@@ -191,7 +195,7 @@ mmi3g-green-menu-activator/
 │   ├── copie_scr.sh        # Encrypted launcher (pinned by SHA-256)
 │   ├── run.sh              # The script
 │   ├── upd
-│   ├── screens/            # scriptStart / scriptDone / scriptError
+│   ├── screens/            # scriptStart / scriptDone / scriptDryRun / scriptError
 │   └── utils/              # QNX SH4 tools
 ├── docs/copie_scr.sh.dec   # Decoded launcher, for review
 ├── tests/                  # Simulated MMI and payload checks

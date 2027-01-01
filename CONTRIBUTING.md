@@ -15,6 +15,7 @@ and code are all welcome.
 | `docs/copie_scr.sh.dec` | Decoded content of `copie_scr.sh`, for review |
 | `tests/run_test.sh` | Runs `run.sh` on a simulated MMI (fake databases, stubbed tools) |
 | `tests/payload_test.sh` | Checks the SD card files and the pinned SHA-256 |
+| `tests/package_test.sh` | Checks that no leftover file reaches the release ZIP |
 | `scripts/package.sh` | Builds the release ZIP |
 
 ## Branches
@@ -39,6 +40,7 @@ and code are all welcome.
    shellcheck -s ksh sdcard/run.sh
    shellcheck tests/*.sh scripts/*.sh
    tests/run_test.sh
+   tests/package_test.sh
    tests/payload_test.sh
    ```
 4. Open a pull request **against `develop`** and fill in the template.
@@ -77,7 +79,7 @@ docs: add the A6 C6 firmware to the compatibility table
 
 Types: `feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `chore`, `ci`.
 
-## Releases
+## Releases (maintainer)
 
 1. Update `VERSION` in `sdcard/run.sh` and move the `Unreleased` notes of `CHANGELOG.md` to the new version.
 2. Merge `develop` into `main` with a pull request "Release x.y.z".
@@ -89,3 +91,7 @@ Types: `feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `chore`, `ci`.
 
 Open an issue with the **Compatibility report** template: model, year, MMI variant, firmware
 (`Firmware:` line of the log) and whether it worked. Attach `green_menu_activator.log`.
+
+## Code of conduct
+
+By participating you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md).

@@ -1,8 +1,9 @@
-# Files written to the SD card by the script (if you run it from a clone)
+# Files written to the SD card by the script, and the files that change what it
+# does (if you run it from a clone)
 sdcard/backup/
 sdcard/*.log
-sdcard/DISABLE
-sdcard/DISABLE.txt
+sdcard/DISABLE*
+sdcard/DRYRUN*
 
 # Release packages built by scripts/package.sh
 dist/

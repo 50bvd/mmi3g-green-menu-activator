@@ -6,6 +6,9 @@ updates:
     target-branch: develop
     schedule:
       interval: monthly
+    groups:
+      actions:
+        patterns: ['*']
     commit-message:
       prefix: ci
     labels:
