@@ -26,11 +26,12 @@
 # Files at the root of the SD card change what the script does:
 #   DRYRUN (or DRYRUN.txt)   test only: checks and backs up, changes nothing
 #   DISABLE (or DISABLE.txt) switches the menu off again (value 0)
+# Upper or lower case, and with any extension.
 #
 # Runs under the QNX 6 Korn shell (pdksh): keep to POSIX sh features.
 # =============================================================================
 
-VERSION=1.2.2
+VERSION=1.2.3
 
 PST_NAMESPACE=4
 PST_KEY=4100
@@ -91,9 +92,10 @@ show() {
 }
 
 finish() {
-    sync 2>/dev/null
     log "RESULT: $1"
     log "======================================"
+    # the card may be pulled out as soon as the end screen shows
+    sync 2>/dev/null
     if [ "$1" = "OK" ]; then
         show scriptDone.png
         exit 0
@@ -104,6 +106,16 @@ finish() {
     fi
     show scriptError.png
     exit 1
+}
+
+# wanted <name>: is there a file with this name on the card? <name> is a pattern,
+# so that "dryrun" or "DRYRUN.txt.txt" is not taken for "no DRYRUN file"
+wanted() {
+    typeset file
+    for file in "$SDPath"/$1; do
+        [ -f "$file" ] && return 0
+    done
+    return 1
 }
 
 # rows <database>: number of Green Menu rows
@@ -129,13 +141,25 @@ make_dir() {
     return 1
 }
 
+# intact <database>: is this copy a readable database?
+intact() {
+    [ "$(sql "$1" "PRAGMA integrity_check;")" = "ok" ]
+}
+
 # backup <name> <database>: copy to the SD card and check the copy
 backup() {
-    typeset dir copy
+    typeset dir copy orig number
     dir=$BACKUP/$1
-    copy=$dir/DataPST.db.$STAMP
+    orig=$dir/DataPST.db.orig
     make_dir "$BACKUP" || return 1
     make_dir "$dir" || return 1
+    # the MMI's clock may not be set: the same date can come back
+    copy=$dir/DataPST.db.$STAMP
+    number=1
+    while [ -f "$copy" ]; do
+        number=$((number + 1))
+        copy=$dir/DataPST.db.$STAMP-$number
+    done
     if ! cp "$2" "$copy" 2>> "$LOG"; then
         log "   cannot copy the database to $copy"
         return 1
@@ -147,14 +171,16 @@ backup() {
             return 1
         fi
     fi
-    if [ "$(sql "$copy" "PRAGMA integrity_check;")" != "ok" ]; then
+    if ! intact "$copy"; then
         log "   backup $copy failed the integrity check"
         return 1
     fi
-    # the very first backup is the factory state: never overwrite it
-    if [ ! -f "$dir/DataPST.db.orig" ]; then
-        if ! cp "$copy" "$dir/DataPST.db.orig" 2>> "$LOG"; then
-            log "   cannot write $dir/DataPST.db.orig"
+    # the very first backup is the factory state: never overwrite it. An empty
+    # file is one that could not be written.
+    if [ ! -s "$orig" ]; then
+        if ! cp "$copy" "$orig" 2>> "$LOG" || ! intact "$orig"; then
+            log "   cannot write $orig"
+            : > "$orig"
             return 1
         fi
     fi
@@ -200,7 +226,8 @@ patch_db() {
         return 0
     fi
 
-    if ! backup "$name" "$db"; then
+    # the MMI may write to the database during the copy: try again once
+    if ! backup "$name" "$db" && { sleep 2; ! backup "$name" "$db"; }; then
         log "   ERROR: backup failed, database left untouched"
         return 1
     fi
@@ -227,14 +254,14 @@ patch_db() {
 }
 
 # --- Main --------------------------------------------------------------------
-if [ -f "$SDPath/DISABLE" ] || [ -f "$SDPath/DISABLE.txt" ]; then
+if wanted '[Dd][Ii][Ss][Aa][Bb][Ll][Ee]*'; then
     PST_VALUE=0
     ACTION="disable"
 else
     ACTION="enable"
 fi
 DRYRUN=0
-if [ -f "$SDPath/DRYRUN" ] || [ -f "$SDPath/DRYRUN.txt" ]; then
+if wanted '[Dd][Rr][Yy][Rr][Uu][Nn]*'; then
     DRYRUN=1
     ACTION="$ACTION (DRYRUN: test only, nothing is changed)"
 fi
@@ -248,10 +275,13 @@ log "SD card : $SDPath"
 log "Firmware: $(cat "$SYSROOT/dev/shmem/sw_trainname.txt" 2>/dev/null)"
 log "Action  : $ACTION (pst_namespace=$PST_NAMESPACE pst_key=$PST_KEY value=$PST_VALUE)"
 
-if [ ! -f "$SQLITE" ]; then
-    log "ERROR: $SQLITE is missing, copy the whole release to the SD card"
-    finish FAILED
-fi
+# Without the start screen, the change would be made without asking
+for file in "$SQLITE" "$SHOWSCREEN" "$SDPath/screens/scriptStart.png"; do
+    if [ ! -f "$file" ]; then
+        log "ERROR: $file is missing, copy the whole release to the SD card"
+        finish FAILED
+    fi
+done
 
 # Asks the user to press a key: nothing has been changed before this point
 show scriptStart.png

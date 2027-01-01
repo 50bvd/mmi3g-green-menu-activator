@@ -30,13 +30,13 @@ The ZIP is built by GitHub Actions from this repository and comes with a signed 
 
 ```bash
 # Proves the file was built by this repository's release workflow
-gh attestation verify mmi3g-green-menu-activator-1.2.2.zip --repo 50bvd/mmi3g-green-menu-activator
+gh attestation verify mmi3g-green-menu-activator-1.2.3.zip --repo 50bvd/mmi3g-green-menu-activator
 
 # Checks the file was not corrupted or modified
 sha256sum -c SHA256SUMS.txt --ignore-missing
 ```
 
-On Windows (PowerShell): `Get-FileHash .\mmi3g-green-menu-activator-1.2.2.zip` and compare with `SHA256SUMS.txt`.
+On Windows (PowerShell): `Get-FileHash .\mmi3g-green-menu-activator-1.2.3.zip` and compare with `SHA256SUMS.txt`.
 
 ## 🚗 Compatibility
 
@@ -103,7 +103,7 @@ On some models, the combination is **MENU + CAR**. To leave the menu, hold **CAR
 
 ### Test mode (DRYRUN)
 
-Create an empty file named `DRYRUN` at the root of the SD card (`DRYRUN.txt` also works). The script then does everything except the change: it finds the databases, reads the current value, writes and checks the backups, and logs what it would change (`DRYRUN  : would set value=1`). The MMI is **not modified**. Delete `DRYRUN` to apply the change.
+Create an empty file named `DRYRUN` at the root of the SD card (`DRYRUN.txt` also works, in upper or lower case). The script then does everything except the change: it finds the databases, reads the current value, writes and checks the backups, and logs what it would change (`DRYRUN  : would set value=1`). The MMI is **not modified**. Delete `DRYRUN` to apply the change.
 
 ### Switch the menu off
 
@@ -117,7 +117,7 @@ The script appends to `green_menu_activator.log` at the root of the card:
 
 ```
 ======================================
- MMI 3G Green Menu Activator 1.2.2
+ MMI 3G Green Menu Activator 1.2.3
  https://github.com/50bvd/mmi3g-green-menu-activator
 ======================================
 Date    : Tue Sep 29 18:12:03 2026
@@ -144,6 +144,8 @@ Each database that is changed is copied to `backup/<name>/` on the card:
 |------|---------|
 | `DataPST.db.orig` | The state before the **first** run. Never overwritten: keep it safe. |
 | `DataPST.db.<date>` | The state before each run that changed something. |
+
+**One card, one car.** The backups do not say which car they come from. Before using the card in another car, move the `backup/` folder to a PC: otherwise `DataPST.db.orig` stays the first car's.
 
 ## 🩺 Troubleshooting
 
