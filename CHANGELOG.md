@@ -5,6 +5,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Fixed
+- **Test mode is no longer skipped because of the file name**: `dryrun`, `Dryrun.txt` or `DRYRUN.txt.txt` were ignored, so the change was made for real. Any case and extension now works, for `DISABLE` too.
+- **No change without the start screen**: if `showScreen` or `scriptStart.png` was missing from the card (incomplete copy), the script went on without asking. It now stops.
+- **The `.orig` backup is checked**: when the card was full, a cut-off `DataPST.db.orig` stayed there and was later taken for a good backup.
+- A backup made while the MMI writes to its database is tried once more, instead of failing at once.
+- Two runs with the same date, which happens when the MMI's clock is not set, no longer overwrite each other's backup.
+- The end of the log is written to the card before the end screen shows.
+
 ## [1.2.2] - 2027-01-01
 
 What the script does on the MMI is the same as in 1.2.1: only the version number in the log changes.

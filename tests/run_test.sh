@@ -280,6 +280,70 @@ check "exit code 0" '[ "$STATUS" -eq 0 ]'
 check "flag = 1" '[ "$(gem "$SYS/mnt/efs-persist/DataPST.db")" = "1" ]'
 check "log mentions it" 'logfile | grep -q "could not remount the SD card"'
 
+echo "16. no room for the .orig backup, then a good card"
+new_case fullcard
+make_db "$SYS/mnt/efs-persist/DataPST.db"
+CP=$(command -v cp)
+stub cp "case \"\$2\" in *.orig) head -c 100 \"\$1\" > \"\$2\"; echo 'cp: no space' >&2; exit 1;; esac; exec $CP \"\$@\""
+run
+check "exit code 1" '[ "$STATUS" -eq 1 ]'
+check "database unchanged" '[ "$(gem "$SYS/mnt/efs-persist/DataPST.db")" = "0" ]'
+rm "$SYS/bin/cp"
+run
+check "then exit code 0" '[ "$STATUS" -eq 0 ]'
+check ".orig is a readable database" '[ "$(gem "$CARD/backup/efs-persist/DataPST.db.orig")" = "0" ]'
+
+echo "17. DRYRUN and DISABLE in any spelling"
+for f in dryrun Dryrun.txt DRYRUN.txt.txt; do
+    new_case "spelling-$f"
+    make_db "$SYS/mnt/hmisql/DataPST.db"
+    : > "$CARD/$f"
+    run
+    check "$f: nothing changed" '[ "$(gem "$SYS/mnt/hmisql/DataPST.db")" = "0" ] && logfile | grep -q "^RESULT: DRYRUN"'
+done
+new_case spelling-disable
+make_db "$SYS/mnt/hmisql/DataPST.db" "INSERT INTO tb_intvalues VALUES (4, 4100, 1, 'keep');"
+: > "$CARD/disable.txt"
+run
+check "disable.txt: flag = 0" '[ "$(gem "$SYS/mnt/hmisql/DataPST.db")" = "0" ]'
+
+echo "18. incomplete copy of the release: no start screen, no change"
+for f in utils/showScreen screens/scriptStart.png; do
+    new_case "missing-${f##*/}"
+    make_db "$SYS/mnt/hmisql/DataPST.db"
+    rm "$CARD/$f"
+    (cd "$CARD" && PATH="$SYS/bin:$PATH" GEM_SYSROOT="$SYS" GEM_SQLITE="$(command -v sqlite3)" "$SH" ./run.sh 2>/dev/null)
+    STATUS=$?
+    check "$f: exit code 1" '[ "$STATUS" -eq 1 ]'
+    check "$f: database unchanged" '[ "$(gem "$SYS/mnt/hmisql/DataPST.db")" = "0" ]'
+    check "$f: log names it" 'logfile | grep -q "$f is missing"'
+done
+
+echo "19. clock not set: two runs with the same date"
+new_case sameclock
+make_db "$SYS/mnt/hmisql/DataPST.db"
+stub date 'echo 19700101-000200'
+run
+: > "$CARD/DISABLE"
+run
+check "both backups kept" '[ "$(gem "$CARD/backup/hmisql/DataPST.db.19700101-000200")" = "0" ] && [ "$(gem "$CARD/backup/hmisql/DataPST.db.19700101-000200-2")" = "1" ]'
+
+echo "20. the MMI writes during the first copy"
+new_case torncopy
+make_db "$SYS/mnt/efs-persist/DataPST.db"
+stub cp "if [ ! -f '$SYS/once' ]; then : > '$SYS/once'; head -c 3000 \"\$1\" > \"\$2\"; exit 0; fi; exec $CP \"\$@\""
+run
+check "exit code 0" '[ "$STATUS" -eq 0 ]'
+check "flag = 1" '[ "$(gem "$SYS/mnt/efs-persist/DataPST.db")" = "1" ]'
+check ".orig is good" '[ "$(gem "$CARD/backup/efs-persist/DataPST.db.orig")" = "0" ]'
+
+echo "21. the log is complete before the card can be removed"
+new_case synced
+make_db "$SYS/mnt/hmisql/DataPST.db"
+stub sync "cp '$CARD/green_menu_activator.log' '$SYS/synced.log'"
+run
+check "result written before sync" 'grep -q "^RESULT: OK" "$SYS/synced.log"'
+
 echo
 echo "$PASS passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]

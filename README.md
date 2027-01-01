@@ -103,7 +103,7 @@ On some models, the combination is **MENU + CAR**. To leave the menu, hold **CAR
 
 ### Test mode (DRYRUN)
 
-Create an empty file named `DRYRUN` at the root of the SD card (`DRYRUN.txt` also works). The script then does everything except the change: it finds the databases, reads the current value, writes and checks the backups, and logs what it would change (`DRYRUN  : would set value=1`). The MMI is **not modified**. Delete `DRYRUN` to apply the change.
+Create an empty file named `DRYRUN` at the root of the SD card (`DRYRUN.txt` also works, in upper or lower case). The script then does everything except the change: it finds the databases, reads the current value, writes and checks the backups, and logs what it would change (`DRYRUN  : would set value=1`). The MMI is **not modified**. Delete `DRYRUN` to apply the change.
 
 ### Switch the menu off
 
@@ -144,6 +144,8 @@ Each database that is changed is copied to `backup/<name>/` on the card:
 |------|---------|
 | `DataPST.db.orig` | The state before the **first** run. Never overwritten: keep it safe. |
 | `DataPST.db.<date>` | The state before each run that changed something. |
+
+**One card, one car.** The backups do not say which car they come from. Before using the card in another car, move the `backup/` folder to a PC: otherwise `DataPST.db.orig` stays the first car's.
 
 ## 🩺 Troubleshooting
 
